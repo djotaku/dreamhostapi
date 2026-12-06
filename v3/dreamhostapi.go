@@ -204,7 +204,56 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 		var error400 commandResult400
 		err = json.Unmarshal([]byte(cmdResult), &error400)
 		if err != nil {
-			fmt.Println("error with marshalling 400 JSON")
+			fmt.Println("error with status code 400")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
+	}
+	return dummyResult, err
+}
+
+type DeletionRecord struct {
+	Name  string `json:"name"`
+	Type  string `json:"type"`
+	Value string `json:"value"` // IP address
+}
+
+type DNSDeletionPayload struct {
+	Record DeletionRecord `json:"record"`
+}
+
+func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPayload) (commandResult202, error) {
+	var dummyResult commandResult202
+	endpoint := "dns/" + domain
+	idempotencyKey := uuid.New()
+	headers := map[string]string{"Authorization": "Bearer " + apiKey,
+		"Idempotency-Key": idempotencyKey.String(),
+		"Content-Type":    "application/json",
+	}
+	payloadBytes, err := json.Marshal(recordToUpdate)
+	if err != nil {
+		return dummyResult, err
+	}
+	payload := strings.NewReader(string(payloadBytes))
+
+	cmdResult, statusCode, err := submitDreamhostCommand(endpoint, "DELETE", nil, headers, payload, apiKey)
+	if err != nil {
+		return dummyResult, err // will already be the empty record
+	}
+	switch statusCode {
+	case 202:
+		var successResult commandResult202
+		err = json.Unmarshal([]byte(cmdResult), &successResult)
+		if err != nil {
+			fmt.Println("error with marshalling JSON")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		return successResult, err
+	case 400:
+		var error400 commandResult400
+		err = json.Unmarshal([]byte(cmdResult), &error400)
+		if err != nil {
+			fmt.Println("error with status code 400")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
 		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
