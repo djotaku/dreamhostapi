@@ -77,6 +77,14 @@ func (r commandResult400) String() string {
 	return fmt.Sprintf("\nYour command got an error 404. Here is the information:\nCode: %s\n Message: %s. \nCorrelation ID %s. \nDetails: %v \n", r.Code, r.Message, r.CorrelationID, r.Details)
 }
 
+type commandResult401and404 struct {
+	Code          string
+	Message       string
+	CorrelationID string
+}
+
+// still need 403
+
 // submitDreamhostCommand returns the response from the Dreamhost API as JSON as well as any errors.
 // In the case of any errors (eg web access) it returns an empty string.
 // The command map is essentially a map in which the keys correspond to the items that can be edited by the API.
@@ -208,6 +216,67 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
 		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
+	}
+	return dummyResult, err
+}
+
+type DNSUpdateRecord struct {
+	CurrentRecord DeletionRecord `json:"currentRecord"`
+	NewRecord     DNSRecordInput `json:"newRecord"`
+}
+
+func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecord) (commandResult202, error) {
+	var dummyResult commandResult202
+	endpoint := "dns/" + domain
+	idempotencyKey := uuid.New()
+	headers := map[string]string{"Authorization": "Bearer " + apiKey,
+		"Idempotency-Key": idempotencyKey.String(),
+		"Content-Type":    "application/json",
+	}
+
+	payloadBytes, err := json.Marshal(recordToUpdate)
+	if err != nil {
+		return dummyResult, err
+	}
+	payload := strings.NewReader(string(payloadBytes))
+
+	cmdResult, statusCode, err := submitDreamhostCommand(endpoint, "PUT", nil, headers, payload, apiKey)
+	if err != nil {
+		return dummyResult, err // will already be the empty record
+	}
+	switch statusCode {
+	case 202:
+		var successResult commandResult202
+		err = json.Unmarshal([]byte(cmdResult), &successResult)
+		if err != nil {
+			fmt.Println("error with marshalling JSON")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		return successResult, err
+	case 400:
+		var error400 commandResult400
+		err = json.Unmarshal([]byte(cmdResult), &error400)
+		if err != nil {
+			fmt.Println("error with status code 400")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
+	case 401:
+		var error401 commandResult401and404
+		err = json.Unmarshal([]byte(cmdResult), &error401)
+		if err != nil {
+			fmt.Println("error with status code 400")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
+	case 404:
+		var error404 commandResult401and404
+		err = json.Unmarshal([]byte(cmdResult), &error404)
+		if err != nil {
+			fmt.Println("error with status code 400")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error404) // may eventually make this just log or may leave as printed. Unsure right now
 	}
 	return dummyResult, err
 }
