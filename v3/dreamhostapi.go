@@ -9,6 +9,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const apiURLBase = "https://api.dreamhost.com/v1/"
@@ -26,7 +28,7 @@ type DnsRecords struct {
 }
 
 type Field struct {
-	Ip string // IP address for ipv4
+	Ip string `json:"ip"` // IP address for ipv4
 }
 
 // DnsRecord is a DNS Record on Dreamhost
@@ -41,7 +43,7 @@ type DnsRecord struct {
 }
 
 func (r DnsRecord) String() string {
-	return fmt.Sprintf("\nRecord (URL): %s in Zone: %s. \nIt points to %s. \nZone Type: %s \nIs it Editable? %b.", r.Name, r.Domain, r.Value, r.Type, r.IsProtected)
+	return fmt.Sprintf("\nRecord (URL): %s in Zone: %s. \nIt points to %s. \nZone Type: %s \nIs it Editable? %t.", r.Name, r.Domain, r.Value, r.Type, r.IsProtected)
 }
 
 // A commandResult200 holds the JSON result from a 200 result.
@@ -72,7 +74,7 @@ type commandResult400 struct {
 }
 
 func (r commandResult400) String() string {
-	return fmt.Sprintf("\nYour command got an error 404. Here is the information:\nCode: %s Message: %s. \nCorrelation ID %s. \nDetails: %s \n", r.Code, r.Message, r.CorrelationID, r.Details)
+	return fmt.Sprintf("\nYour command got an error 404. Here is the information:\nCode: %s\n Message: %s. \nCorrelation ID %s. \nDetails: %v \n", r.Code, r.Message, r.CorrelationID, r.Details)
 }
 
 // submitDreamhostCommand returns the response from the Dreamhost API as JSON as well as any errors.
@@ -88,7 +90,10 @@ func submitDreamhostCommand(endpoint string, verb string, parameters map[string]
 	for key, value := range parameters {
 		queryParameters.Add(key, value)
 	}
-	fullURL := apiURLBase + endpoint + queryParameters.Encode()
+	fullURL := apiURLBase + endpoint
+	if len(parameters) > 0 {
+		fullURL += "?" + queryParameters.Encode()
+	}
 	request, _ := http.NewRequest(verb, fullURL, payload)
 	for key, value := range headers {
 		request.Header.Add(key, value)
@@ -105,6 +110,7 @@ func submitDreamhostCommand(endpoint string, verb string, parameters map[string]
 	if statusCode == 429 {
 		fmt.Println("Rate limit hit. Pausing execution for 10 minutes.")
 		time.Sleep(600 * time.Second)
+		payload.Seek(0, io.SeekStart)
 		dreamhostResponse, statusCode, err = submitDreamhostCommand(endpoint, verb, parameters, headers, payload, apiKey)
 	}
 	return dreamhostResponse, statusCode, err
@@ -116,7 +122,7 @@ func submitDreamhostCommand(endpoint string, verb string, parameters map[string]
 func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (DnsRecords, error) {
 
 	var emptyRecords DnsRecords
-	endpoint := "dns/" + domain + "?"
+	endpoint := "dns/" + domain
 	headers := map[string]string{"Authorization": "Bearer " + apiKey}
 	payload := strings.NewReader("")
 	cmdResult, statusCode, err := submitDreamhostCommand(endpoint, "GET", parameters, headers, payload, apiKey)
@@ -146,4 +152,62 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 		return emptyRecords, err
 	} // still TODO, the other status codes
 	return emptyRecords, err // I think we should not get here once I am done with all the case statements
+}
+
+type DNSRecordInput struct {
+	Name   string `json:"name"`   // the part that is the leftmost in a URL - eg the www to www.google.com
+	Type   string `json:"type"`   // A, AAA, etc
+	Fields Field  `json:"fields"` // the IP address
+}
+
+type DNSRecordInputArray struct {
+	Records []DNSRecordInput `json:"records"`
+}
+
+func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordInput) (commandResult202, error) {
+	var dummyResult commandResult202
+	endpoint := "dns/" + domain
+	idempotencyKey := uuid.New()
+	headers := map[string]string{"Authorization": "Bearer " + apiKey,
+		"Idempotency-Key": idempotencyKey.String(),
+		"Content-Type":    "application/json",
+	}
+
+	body := DNSRecordInputArray{Records: make([]DNSRecordInput, 0, len(recordsToUpdate))}
+	for _, record := range recordsToUpdate {
+		body.Records = append(body.Records, DNSRecordInput{
+			Name:   record.Name,
+			Type:   record.Type,
+			Fields: Field{Ip: record.Fields.Ip},
+		})
+	}
+	payloadBytes, err := json.Marshal(body)
+	if err != nil {
+		return dummyResult, err
+	}
+	payload := strings.NewReader(string(payloadBytes))
+
+	cmdResult, statusCode, err := submitDreamhostCommand(endpoint, "POST", nil, headers, payload, apiKey)
+	if err != nil {
+		return dummyResult, err // will already be the empty record
+	}
+	switch statusCode {
+	case 202:
+		var successResult commandResult202
+		err = json.Unmarshal([]byte(cmdResult), &successResult)
+		if err != nil {
+			fmt.Println("error with marshalling JSON")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		return successResult, err
+	case 400:
+		var error400 commandResult400
+		err = json.Unmarshal([]byte(cmdResult), &error400)
+		if err != nil {
+			fmt.Println("error with marshalling 400 JSON")
+			return dummyResult, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
+	}
+	return dummyResult, err
 }
