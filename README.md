@@ -28,9 +28,9 @@ You will generally need to create an API key to use with most (all?) endpoints. 
     - Website Traffic (auth required) - not implemented
     - Website Performance (auth required) - not implemented
 - DNS
-    - DNS Overview (auth required) - first thing to implement
-        - List DNS Records (auth required) (dns:read permissions)
-    - DNS Management (auth required) - Add, Update, and Delete - first thing to implement
+    - DNS Overview (auth required)
+        - List DNS Records (auth required) (dns:read permissions) - implemented, but do not use the API just yet. Return types/values may change
+    - DNS Management (auth required) - Add, Update, and Delete - implemented, but do not use the API just yet. Return types/values may change
 - Servers
     - Servers Overview (auth required) - not implemented
     - Server Operations (auth required) - not implemented
