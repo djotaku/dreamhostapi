@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const apiURLBase = "https://api.dreamhost.com/v1"
+const apiURLBase = "https://api.dreamhost.com/v1/"
 
 type DreamhostAPIError string
 
@@ -25,19 +25,23 @@ type DnsRecords struct {
 	Result string      `json:"result"`
 }
 
+type Field struct {
+	Ip string // IP address for ipv4
+}
+
 // DnsRecord is a DNS Record on Dreamhost
 type DnsRecord struct {
-	Record    string // the URL
-	Zone      string // This is the base of the URL. If Record is www.google.com, Zone is google.com
-	Value     string // this is what the zone points to - usually IP address
-	Editable  string // 0 or 1 value, but comes back as a string
-	ZoneType  string `json:"type"` // zone type: A,CNAME,NS,NAPTR,SRV,TXT, or AAAA
-	Comment   string // comment that can be added to a record
-	AccountId string `json:"account_id"` // the account associated with this record
+	Name        string // the URL
+	Domain      string // This is the base of the URL. If Record is www.google.com, Zone is google.com
+	Type        string `json:"type"` // zone type: A,CNAME,NS,NAPTR,SRV,TXT, or AAAA
+	Value       string // this is what the zone points to - usually IP address
+	Fields      Field  // ipv4
+	IsProtected bool   // whether the reord is managed by DreamHost and can be modified directly
+	ManagedBy   any    // string or null
 }
 
 func (r DnsRecord) String() string {
-	return fmt.Sprintf("\nRecord (URL): %s in Zone: %s. \nIt points to %s. \nZone Type: %s \nIs it Editable? %s. \nIt Belongs to: %s. \nComment: %s\n", r.Record, r.Zone, r.Value, r.ZoneType, r.Editable, r.AccountId, r.Comment)
+	return fmt.Sprintf("\nRecord (URL): %s in Zone: %s. \nIt points to %s. \nZone Type: %s \nIs it Editable? %b.", r.Name, r.Domain, r.Value, r.Type, r.IsProtected)
 }
 
 // A commandResult200 holds the JSON result from a 200 result.
@@ -60,35 +64,35 @@ type commandResult202 struct {
 // As of now, all [Dreamhost DNS commands] are implemented.
 //
 // [Dreamhost DNS commands]: https://developers.dreamhost.com/#tag/dns-overview
-func submitDreamhostCommand(endpoint string, verb string, parameters map[string]string, headers map[string]string, payload *strings.Reader, apiKey string) (string, error) {
+func submitDreamhostCommand(endpoint string, verb string, parameters map[string]string, headers map[string]string, payload *strings.Reader, apiKey string) (string, int, error) {
 	var dreamhostResponse string
 
 	queryParameters := url.Values{}
-	queryParameters.Set("key", apiKey)
 	for key, value := range parameters {
 		queryParameters.Add(key, value)
 	}
 	fullURL := apiURLBase + endpoint + queryParameters.Encode()
+	fmt.Println(fullURL)
 	request, _ := http.NewRequest(verb, fullURL, payload)
 	for key, value := range headers {
 		request.Header.Add(key, value)
 	}
 	result, err := http.DefaultClient.Do(request)
-	//dreamhostResponse, statusCode, err := WebGet(fullURL)
 	if err != nil { // there was an error at the web level.
-		return dreamhostResponse, err
+		return dreamhostResponse, 0, err
 	}
 
 	defer result.Body.Close()
 	byteResponse, err := io.ReadAll(result.Body)
 	dreamhostResponse = string(byteResponse)
+	fmt.Println(dreamhostResponse)
 	statusCode := result.StatusCode
 	if statusCode == 429 {
 		fmt.Println("Rate limit hit. Pausing execution for 10 minutes.")
 		time.Sleep(600 * time.Second)
-		dreamhostResponse, err = submitDreamhostCommand(endpoint, verb, parameters, headers, payload, apiKey)
+		dreamhostResponse, statusCode, err = submitDreamhostCommand(endpoint, verb, parameters, headers, payload, apiKey)
 	}
-	return dreamhostResponse, err
+	return dreamhostResponse, statusCode, err
 }
 
 // getDNSRecords returns a DnsRecords struct containing all of the DNS records that correspond to this apiKey and any errors.
@@ -98,19 +102,25 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 
 	var emptyRecords DnsRecords
 	endpoint := "dns/" + domain + "?"
-	headers := map[string]string{"Authorization": apiKey}
+	headers := map[string]string{"Authorization": "Bearer " + apiKey}
 	payload := strings.NewReader("")
-	cmdResult, err := submitDreamhostCommand(endpoint, "GET", parameters, headers, payload, apiKey)
+	cmdResult, statusCode, err := submitDreamhostCommand(endpoint, "GET", parameters, headers, payload, apiKey)
 	if err != nil {
 		return emptyRecords, err // will already be the empty record
 	}
-	var dnsRecordList DnsRecords
-	err = json.Unmarshal([]byte(cmdResult), &dnsRecordList)
-	if err != nil {
-		return emptyRecords, err // there was an error at the JSON unmarshalling level
+	switch statusCode {
+
+	case 200:
+
+		var dnsRecordList DnsRecords
+		err = json.Unmarshal([]byte(cmdResult), &dnsRecordList)
+		if err != nil {
+			fmt.Println("error with marshalling JSON")
+			return emptyRecords, err // there was an error at the JSON unmarshalling level
+
+		}
+
+		return dnsRecordList, err
 	}
-	if dnsRecordList.Result != "success" { // we hit the API successfully, but did not get back JSON successfully. eg: bad APIKey.
-		return emptyRecords, err
-	}
-	return dnsRecordList, err
+	return emptyRecords, err // I think we should not get here once I am done with all the case statements
 }

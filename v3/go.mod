@@ -1,3 +1,3 @@
-module github.com/djotaku/dreamhostapi/v2
+module github.com/djotaku/dreamhostapi/v3
 
 go 1.26.8
