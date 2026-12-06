@@ -58,6 +58,23 @@ type commandResult202 struct {
 	CompletedAt string `json:"completedAt"` // When the task was completed, might be "null"-value
 }
 
+type details400 struct {
+	Field   string
+	Code    string
+	Message string
+}
+
+type commandResult400 struct {
+	Code          string
+	Message       string
+	CorrelationID string
+	Details       []details400
+}
+
+func (r commandResult400) String() string {
+	return fmt.Sprintf("\nYour command got an error 404. Here is the information:\nCode: %s Message: %s. \nCorrelation ID %s. \nDetails: %s \n", r.Code, r.Message, r.CorrelationID, r.Details)
+}
+
 // submitDreamhostCommand returns the response from the Dreamhost API as JSON as well as any errors.
 // In the case of any errors (eg web access) it returns an empty string.
 // The command map is essentially a map in which the keys correspond to the items that can be edited by the API.
@@ -72,7 +89,6 @@ func submitDreamhostCommand(endpoint string, verb string, parameters map[string]
 		queryParameters.Add(key, value)
 	}
 	fullURL := apiURLBase + endpoint + queryParameters.Encode()
-	fmt.Println(fullURL)
 	request, _ := http.NewRequest(verb, fullURL, payload)
 	for key, value := range headers {
 		request.Header.Add(key, value)
@@ -85,7 +101,6 @@ func submitDreamhostCommand(endpoint string, verb string, parameters map[string]
 	defer result.Body.Close()
 	byteResponse, err := io.ReadAll(result.Body)
 	dreamhostResponse = string(byteResponse)
-	fmt.Println(dreamhostResponse)
 	statusCode := result.StatusCode
 	if statusCode == 429 {
 		fmt.Println("Rate limit hit. Pausing execution for 10 minutes.")
@@ -95,9 +110,9 @@ func submitDreamhostCommand(endpoint string, verb string, parameters map[string]
 	return dreamhostResponse, statusCode, err
 }
 
-// getDNSRecords returns a DnsRecords struct containing all of the DNS records that correspond to this apiKey and any errors.
+// getDNSRecords returns a DnsRecords struct containing all of the DNS records that correspond to this apiKey and specified domain and any errors.
 // It returns an empty struct in the case of any errors in the web-layer, JSON demarshalling, or API non-success result.
-// parameters are "name" and an string of record names to filter (separated by a comma). And "type" and an string of arrary DNS record types to filter (separated by a comma). Provide empty arrays if you do not wish to filter.
+// parameters are "name" and an string of record names to filter (separated by a comma and there can be no space after the commma). And "type" and an string of arrary DNS record types to filter (separated by a comma and there can be no space after the comma). Provide empty arrays if you do not wish to filter.
 func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (DnsRecords, error) {
 
 	var emptyRecords DnsRecords
@@ -117,10 +132,18 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 		if err != nil {
 			fmt.Println("error with marshalling JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
-
 		}
 
 		return dnsRecordList, err
-	}
+	case 400:
+		var error400 commandResult400
+		err = json.Unmarshal([]byte(cmdResult), &error400)
+		if err != nil {
+			fmt.Println("error with marshalling 400 JSON")
+			return emptyRecords, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
+		return emptyRecords, err
+	} // still TODO, the other status codes
 	return emptyRecords, err // I think we should not get here once I am done with all the case statements
 }
