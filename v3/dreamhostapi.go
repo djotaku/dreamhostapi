@@ -60,6 +60,11 @@ type commandResult202 struct {
 	CompletedAt string `json:"completedAt"` // When the task was completed, might be "null"-value
 }
 
+func (r commandResult202) String() string {
+	return fmt.Sprintf("\nStatus: %s\n TaskID: %s\n CreatedAt: %s\nCompletedAT: %s", r.Status, r.TaskId, r.CreatedAt, r.CompletedAt)
+
+}
+
 type details400 struct {
 	Field   string
 	Code    string
@@ -224,6 +229,8 @@ type DNSUpdateRecord struct {
 	CurrentRecord DeletionRecord `json:"currentRecord"`
 	NewRecord     DNSRecordInput `json:"newRecord"`
 }
+
+
 
 func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecord) (commandResult202, error) {
 	var dummyResult commandResult202
