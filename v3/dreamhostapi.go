@@ -82,7 +82,7 @@ func (r commandResult400) String() string {
 	return fmt.Sprintf("\nYour command got an error 404. Here is the information:\nCode: %s\n Message: %s. \nCorrelation ID %s. \nDetails: %v \n", r.Code, r.Message, r.CorrelationID, r.Details)
 }
 
-type commandResult401and404 struct {
+type commandResult401404500503 struct {
 	Code          string
 	Message       string
 	CorrelationID string
@@ -161,8 +161,27 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 400 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
-		return emptyRecords, err
+		fmt.Printf("%s", error400) // may eventually make this just log or may leave as printed. Unsure right now
+		return emptyRecords, fmt.Errorf("Status code: 400. Code: %s; Message: %s; Correlation ID: %s; Details: %v", error400.Code, error400.Message, error400.CorrelationID, error400.Details)
+	case 401:
+		var error401 commandResult401404500503
+		err = json.Unmarshal([]byte(cmdResult), &error401)
+		if err != nil {
+			fmt.Println("error with marshalling 401 JSON")
+			return emptyRecords, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
+		return emptyRecords, fmt.Errorf("Status code: 401. Code: %s; Message: %s; Correlation ID: %s", error401.Code, error401.Message, error401.CorrelationID)
+
+	case 404:
+		var error404 commandResult401404500503
+		err = json.Unmarshal([]byte(cmdResult), &error404)
+		if err != nil {
+			fmt.Println("error with marshalling 404 JSON")
+			return emptyRecords, err // there was an error at the JSON unmarshalling level
+		}
+		fmt.Printf("%v", error404) // may eventually make this just log or may leave as printed. Unsure right now
+		return emptyRecords, fmt.Errorf("Status code: 404. Code: %s; Message: %s; Correlation ID: %s", error404.Code, error404.Message, error404.CorrelationID)
 	} // still TODO, the other status codes
 	return emptyRecords, err // I think we should not get here once I am done with all the case statements
 }
@@ -230,8 +249,6 @@ type DNSUpdateRecord struct {
 	NewRecord     DNSRecordInput `json:"newRecord"`
 }
 
-
-
 func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecord) (commandResult202, error) {
 	var dummyResult commandResult202
 	endpoint := "dns/" + domain
@@ -269,7 +286,7 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 		}
 		fmt.Printf("%v", error400) // may eventually make this just log or may leave as printed. Unsure right now
 	case 401:
-		var error401 commandResult401and404
+		var error401 commandResult401404500503
 		err = json.Unmarshal([]byte(cmdResult), &error401)
 		if err != nil {
 			fmt.Println("error with status code 400")
@@ -277,7 +294,7 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 		}
 		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
 	case 404:
-		var error404 commandResult401and404
+		var error404 commandResult401404500503
 		err = json.Unmarshal([]byte(cmdResult), &error404)
 		if err != nil {
 			fmt.Println("error with status code 400")
