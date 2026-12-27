@@ -166,7 +166,6 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 400 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%s", error400) // may eventually make this just log or may leave as printed. Unsure right now
 		return emptyRecords, fmt.Errorf("Status code: 400. Code: %s; Message: %s; Correlation ID: %s; Details: %v", error400.Code, error400.Message, error400.CorrelationID, error400.Details)
 	case 401:
 		var error401 commandResult401404500503
@@ -175,7 +174,6 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 401 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
 		return emptyRecords, fmt.Errorf("Status code: 401. Code: %s; Message: %s; Correlation ID: %s", error401.Code, error401.Message, error401.CorrelationID)
 	case 403:
 		var error403 commandResult403
@@ -184,7 +182,6 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 403 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error403) // may eventually make this just log or may leave as printed. Unsure right now
 		return emptyRecords, fmt.Errorf("Status code: 403. Code: %s; Message: %s; Correlation ID: %s; Required Permissions: %v", error403.Code, error403.Message, error403.CorrelationID, error403.RequiredPermissions)
 	case 404:
 		var error404 commandResult401404500503
@@ -193,7 +190,6 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 404 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error404) // may eventually make this just log or may leave as printed. Unsure right now
 		return emptyRecords, fmt.Errorf("Status code: 404. Code: %s; Message: %s; Correlation ID: %s", error404.Code, error404.Message, error404.CorrelationID)
 	case 500:
 		var error500 commandResult401404500503
@@ -202,7 +198,6 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 500 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error500) // may eventually make this just log or may leave as printed. Unsure right now
 		return emptyRecords, fmt.Errorf("Status code: 500. Code: %s; Message: %s; Correlation ID: %s", error500.Code, error500.Message, error500.CorrelationID)
 	case 503:
 		var error503 commandResult401404500503
@@ -211,7 +206,6 @@ func GetDNSRecords(apiKey string, domain string, parameters map[string]string) (
 			fmt.Println("error with marshalling 503 JSON")
 			return emptyRecords, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error503) // may eventually make this just log or may leave as printed. Unsure right now
 		return emptyRecords, fmt.Errorf("Status code: 503. Code: %s; Message: %s; Correlation ID: %s", error503.Code, error503.Message, error503.CorrelationID)
 	}
 	return emptyRecords, err // I think we should not get here once I am done with all the case statements
@@ -270,7 +264,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 400 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%s", error400) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 400. Code: %s; Message: %s; Correlation ID: %s; Details: %v", error400.Code, error400.Message, error400.CorrelationID, error400.Details)
 	case 401:
 		var error401 commandResult401404500503
@@ -279,7 +272,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 401 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 401. Code: %s; Message: %s; Correlation ID: %s", error401.Code, error401.Message, error401.CorrelationID)
 	case 403:
 		var error403 commandResult403
@@ -288,7 +280,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 403 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error403) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 403. Code: %s; Message: %s; Correlation ID: %s; Required Permissions: %v", error403.Code, error403.Message, error403.CorrelationID, error403.RequiredPermissions)
 	case 404:
 		var error404 commandResult401404500503
@@ -297,7 +288,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 404 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error404) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 404. Code: %s; Message: %s; Correlation ID: %s", error404.Code, error404.Message, error404.CorrelationID)
 	case 409:
 		var error409 commandResult401404500503
@@ -306,7 +296,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 409 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error409) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 409. Code: %s; Message: %s; Correlation ID: %s", error409.Code, error409.Message, error409.CorrelationID)
 	case 500:
 		var error500 commandResult401404500503
@@ -315,7 +304,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 500 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error500) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 500. Code: %s; Message: %s; Correlation ID: %s", error500.Code, error500.Message, error500.CorrelationID)
 	case 503:
 		var error503 commandResult401404500503
@@ -324,7 +312,6 @@ func CreateDNSRecord(apiKey string, domain string, recordsToUpdate []DNSRecordIn
 			fmt.Println("error with marshalling 503 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error503) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 503. Code: %s; Message: %s; Correlation ID: %s", error503.Code, error503.Message, error503.CorrelationID)
 	}
 	return dummyResult, err
@@ -370,7 +357,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 400 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%s", error400) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 400. Code: %s; Message: %s; Correlation ID: %s; Details: %v", error400.Code, error400.Message, error400.CorrelationID, error400.Details)
 	case 401:
 		var error401 commandResult401404500503
@@ -379,7 +365,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 401 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 401. Code: %s; Message: %s; Correlation ID: %s", error401.Code, error401.Message, error401.CorrelationID)
 	case 403:
 		var error403 commandResult403
@@ -388,7 +373,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 403 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error403) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 403. Code: %s; Message: %s; Correlation ID: %s; Required Permissions: %v", error403.Code, error403.Message, error403.CorrelationID, error403.RequiredPermissions)
 	case 404:
 		var error404 commandResult401404500503
@@ -397,7 +381,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 404 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error404) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 404. Code: %s; Message: %s; Correlation ID: %s", error404.Code, error404.Message, error404.CorrelationID)
 	case 409:
 		var error409 commandResult401404500503
@@ -406,7 +389,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 409 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error409) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 409. Code: %s; Message: %s; Correlation ID: %s", error409.Code, error409.Message, error409.CorrelationID)
 	case 500:
 		var error500 commandResult401404500503
@@ -415,7 +397,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 500 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error500) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 500. Code: %s; Message: %s; Correlation ID: %s", error500.Code, error500.Message, error500.CorrelationID)
 	case 503:
 		var error503 commandResult401404500503
@@ -424,7 +405,6 @@ func UpdateDNSRecord(apiKey string, domain string, recordToUpdate DNSUpdateRecor
 			fmt.Println("error with marshalling 503 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error503) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 503. Code: %s; Message: %s; Correlation ID: %s", error503.Code, error503.Message, error503.CorrelationID)
 	}
 	return dummyResult, err
@@ -474,7 +454,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 400 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%s", error400) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 400. Code: %s; Message: %s; Correlation ID: %s; Details: %v", error400.Code, error400.Message, error400.CorrelationID, error400.Details)
 	case 401:
 		var error401 commandResult401404500503
@@ -483,7 +462,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 401 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error401) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 401. Code: %s; Message: %s; Correlation ID: %s", error401.Code, error401.Message, error401.CorrelationID)
 	case 403:
 		var error403 commandResult403
@@ -492,7 +470,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 403 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error403) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 403. Code: %s; Message: %s; Correlation ID: %s; Required Permissions: %v", error403.Code, error403.Message, error403.CorrelationID, error403.RequiredPermissions)
 	case 404:
 		var error404 commandResult401404500503
@@ -501,7 +478,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 404 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error404) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 404. Code: %s; Message: %s; Correlation ID: %s", error404.Code, error404.Message, error404.CorrelationID)
 	case 409:
 		var error409 commandResult401404500503
@@ -510,7 +486,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 409 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error409) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 409. Code: %s; Message: %s; Correlation ID: %s", error409.Code, error409.Message, error409.CorrelationID)
 	case 500:
 		var error500 commandResult401404500503
@@ -519,7 +494,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 500 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error500) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 500. Code: %s; Message: %s; Correlation ID: %s", error500.Code, error500.Message, error500.CorrelationID)
 	case 503:
 		var error503 commandResult401404500503
@@ -528,7 +502,6 @@ func DeleteDNSRecord(apiKey string, domain string, recordToUpdate DNSDeletionPay
 			fmt.Println("error with marshalling 503 JSON")
 			return dummyResult, err // there was an error at the JSON unmarshalling level
 		}
-		fmt.Printf("%v", error503) // may eventually make this just log or may leave as printed. Unsure right now
 		return dummyResult, fmt.Errorf("Status code: 503. Code: %s; Message: %s; Correlation ID: %s", error503.Code, error503.Message, error503.CorrelationID)
 	}
 	return dummyResult, err
